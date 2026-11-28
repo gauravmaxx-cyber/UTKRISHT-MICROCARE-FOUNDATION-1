@@ -87,8 +87,9 @@ a.call.sm{font-size:14px;padding:6px 12px}textarea{font:inherit;color:var(--ink)
 <body>
 <div class="wrap" id="app"></div>
 <script>
-var KEY="loanapp.v2",SKEY="umf.session",HU="umf.host",HH="3bbb5a01dd0bdd8af61b33002676f682b00bd6ac563b629f53452370b42e6296",MU="umf.manager",MH="84ad28d6a9a75dcfa0b642107098eceddbd79d6e7a91b266a01ca802c074cb52";
+var KEY="loanapp.v2",SKEY="umf.session";
 var S,me=null,tab="loans",selC=null,pend=null,editInst=null,editD=null,editTx=null,editC=null,tries=0,lockUntil=0;
+var tok=null,loading=false,loadErr=null,dirty=false,saving=false,saveTimer=null;
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function dfmt(s){if(!s)return "";var p=String(s).split("-");return p.length===3?p[2]+"-"+MON[+p[1]-1]+"-"+p[0]:s}
@@ -102,7 +103,7 @@ function rs(n){return "Rs."+Math.round(n).toLocaleString("en-IN")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function emi(l){if(l.inst>0)return l.inst;if(l.days)return l.amount*(1+l.rate/100*l.days/30)/l.days;var r=l.rate/1200,n=l.months;return r?l.amount*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):l.amount/n}
 function uid(){return Math.random().toString(36).slice(2,9)}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function save(){if(!me||me.role!=="host")return;dirty=true;clearTimeout(saveTimer);saveTimer=setTimeout(push,300)}
 function load(){try{var v=localStorage.getItem(KEY);if(v)return JSON.parse(v)}catch(e){}return null}
 function seed(){return{customers:[],loans:[],tx:[],notes:[],sms:[],keys:{}}}
 function cust(id){return S.customers.find(function(c){return c.id===id})}
@@ -113,15 +114,9 @@ function statusHtml(l){var d=dleft(l);return d<0?'<span class="tag end">Ended</s
 function H(){if(!me||me.role!=="host"){toast("Only the host can do this.");return false}return true}
 function toast(t){var d=document.getElementById("toast");if(!d){d=document.createElement("div");d.id="toast";d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:20;max-width:90%";document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(d.t);d.t=setTimeout(function(){d.style.display="none"},3500)}
 function note(to,text,key){if(S.keys[key])return;S.keys[key]=1;S.notes.unshift({id:uid(),to:to,text:text,date:fmt(today()),read:false})}
-function check(){
-  S.loans.forEach(function(l){
-    var c=cust(l.cid);if(!c)return;var d=dleft(l),e=dfmt(endOf(l)),k=l.id+"-"+(l.adj||0),amt=inr(l.amount);
-    if(d<0){note(l.cid,"Hello "+c.name+", your loan of "+amt+" ended on "+e+".","end-"+k);note("manager",c.name+"'s loan of "+amt+" ended on "+e+".","mend-"+k)}
-    else if(d<=7){note(l.cid,"Hello "+c.name+", your loan ends in "+d+" days ("+e+").","soon-"+k);note("manager",c.name+"'s loan ends in "+d+" days ("+e+").","msoon-"+k)}
-  });save()
-}
+function check(){if(!me)return;if(me.role==="host")save();else pull()}
 function mine(){var to=me.role==="customer"?me.cid:"manager";return S.notes.filter(function(n){return n.to===to})}
-function readAll(){mine().forEach(function(n){n.read=true});save();render()}
+function readAll(){mine().forEach(function(n){n.read=true});api("read",{method:"POST"}).catch(function(){});render()}
 /* ---------- delete / edit helpers ---------- */
 function ask(k){pend=k;render()}
 function delBtn(k,fn){return pend===k?'<button class="dr" onclick="'+fn+'">Confirm delete</button> <button onclick="ask(null)">Cancel</button>':'<button onclick="ask(\''+k+'\')">Delete</button>'}
@@ -130,7 +125,7 @@ function fixSel(){if(!cust(selC))selC=S.customers[0]?S.customers[0].id:null}
 function delLoan(id){if(!H())return;S.loans=S.loans.filter(function(x){return x.id!==id});pend=null;save();render();toast("Loan deleted")}
 function delTx(id){if(!H())return;S.tx=S.tx.filter(function(x){return x.id!==id});pend=null;save();render();toast("Entry deleted")}
 function delCust(id){if(!H())return;S.customers=S.customers.filter(function(x){return x.id!==id});S.loans=S.loans.filter(function(x){return x.cid!==id});S.tx=S.tx.filter(function(x){return x.cid!==id});S.notes=S.notes.filter(function(x){return x.to!==id});S.sms=S.sms.filter(function(x){return x.cid!==id});fixSel();pend=null;save();render();toast("Customer and all their data deleted")}
-function resetAll(){if(!H())return;S=seed();selC=null;pend=null;save();render();toast("All data deleted")}
+function resetAll(){if(!H())return;var rv=S.rev;S=seed();S.rev=rv;selC=null;pend=null;save();render();toast("All data deleted")}
 function editT(id){editTx=id;editC=null;if(id){var t=S.tx.find(function(x){return x.id===id});if(t)selC=t.cid;tab="add"}render()}
 function editCu(id){editC=id;editTx=null;if(id)tab="add";render()}
 function editI(id){editInst=id;pend=null;render()}
@@ -260,30 +255,20 @@ function addLoanDays(){
 /* ---------- SMS outbox (opens the host's own phone SMS app) ---------- */
 function maskAcc(a){return "****"+String(a||"").slice(-4)}
 function qSms(c,text){var m={id:uid(),cid:c.id,phone:c.phone,text:text,date:fmt(today()),sent:false};S.sms.unshift(m);autoSend(m)}
-function smsCfg(){try{var c=JSON.parse(localStorage.getItem("umf.smscfg")||"null");return c&&c.url&&c.key?c:null}catch(e){return null}}
-function smsPost(c,to,text){return fetch(c.url.replace(/\/+$/,"")+"/send",{method:"POST",headers:{"Content-Type":"application/json","x-api-secret":c.key},body:JSON.stringify({to:to,message:text})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||"Server error "+r.status)})}).catch(function(e){throw new Error(e&&e.message&&e.message!=="Failed to fetch"?e.message:"Could not reach the SMS server.")})}
+function smsCfg(){return me&&me.role==="host"?{auto:true}:null}
+function smsPost(c,to,text){return api("/send",{method:"POST",body:{to:to,message:text}})}
 function autoSend(m){
   var c=smsCfg();if(!c||m.sent||m.busy)return;
   m.busy=true;m.err=null;
-  smsPost(c,m.phone,m.text).then(function(){m.sent=true;m.auto=true},function(e){m.err=e.message}).then(function(){m.busy=false;save();if(me&&me.role==="host"&&tab==="sms")render()})
+  smsPost(c,m.phone,m.text).then(function(j){if(j&&j.provider==="log"){m.err="SMS server is in test mode, no real SMS was sent. Set SMS_PROVIDER=fast2sms on the server."}else{m.sent=true;m.auto=true}},function(e){m.err=e.message}).then(function(){m.busy=false;save();if(me&&me.role==="host"&&tab==="sms")render()})
 }
 function retrySms(id){var m=S.sms.find(function(x){return x.id===id});if(m){autoSend(m);render()}}
 function autoAll(){if(!H())return;S.sms.filter(function(m){return!m.sent}).forEach(autoSend);render()}
-function saveSmsCfg(){
-  if(!H())return;
-  var u=V("su").trim(),k=V("sk"),old=smsCfg();
-  if(!/^https:\/\/|^http:\/\/localhost|^http:\/\/127\./.test(u)){toast("Enter the SMS server address starting with https://");return}
-  if(!k&&!old){toast("Enter the secret key.");return}
-  try{localStorage.setItem("umf.smscfg",JSON.stringify({url:u,key:k||old.key}))}catch(e){toast("Could not save settings in this browser.");return}
-  render();toast("Automatic SMS is ON");autoAll()
-}
-function clearSmsCfg(){if(!H())return;try{localStorage.removeItem("umf.smscfg")}catch(e){}render();toast("Automatic SMS is OFF")}
 function testSms(){
-  if(!H())return;var c=smsCfg(),n=V("st").trim();
-  if(!c){toast("Save the server address and secret first.");return}
+  if(!H())return;var n=V("st").trim();
   if(n.replace(/\D/g,"").length<10){toast("Enter your mobile number for the test.");return}
   toast("Sending test SMS...");
-  smsPost(c,n,"Utkrisht Microcare: test message. Automatic SMS is working.").then(function(){toast("Test SMS sent. Check your phone.")},function(e){toast("Test failed: "+e.message)})
+  smsPost(null,n,"Utkrisht Microcare: test message. SMS is working.").then(function(j){toast(j&&j.provider==="log"?"Server is in test mode: no real SMS was sent. Set SMS_PROVIDER=fast2sms.":"Test SMS sent. Check your phone and the Fast2SMS report.")},function(e){toast("Test failed: "+e.message)})
 }
 function txSms(c,t){var d=stmtData(c.id);return "Utkrisht Microcare: "+rs(t.amt)+" "+(t.type==="credit"?"credited to":"debited from")+" A/c "+maskAcc(c.acc)+" on "+dfmt(t.date)+"."+(t.fine?" Late fine "+rs(t.fine)+" charged.":"")+" Bal "+rs(d.bal)+". Help 9628835330"}
 function sendBc(){
@@ -307,7 +292,7 @@ function copySms(id){
 }
 function smsView(){
   var cfg=smsCfg(),pending=S.sms.filter(function(m){return!m.sent}).length;
-  var h='<div class="card"><h2>Automatic SMS</h2><p class="mute">'+(cfg?"ON: messages go to customers\u2019 mobile numbers automatically.":"OFF: messages wait in the outbox below. Connect your SMS server to send them automatically.")+'</p><div class="grid"><div><label>SMS server address</label><input id="su" type="url" placeholder="https://your-sms-server.example.com" value="'+esc(cfg?cfg.url:"")+'"></div><div><label>Secret key'+(cfg?" (saved, leave empty to keep)":"")+'</label><input id="sk" type="password" autocomplete="off"></div><div><label>Your mobile number (for test)</label><input id="st" type="tel"></div></div><div class="row"><button class="p" onclick="saveSmsCfg()">Save</button><button onclick="testSms()">Send test SMS</button>'+(cfg?'<button onclick="clearSmsCfg()">Turn off</button>':"")+'</div></div>';
+  var h='<div class="card"><h2>Test SMS</h2><p class="mute">Messages go to customers\u2019 mobile numbers automatically. Send one to your own number to check.</p><div class="grid"><div><label>Your mobile number</label><input id="st" type="tel"></div></div><div class="row"><button class="p" onclick="testSms()">Send test SMS</button></div></div>';
   h+='<div class="card"><h2>Send a message to customers</h2><div class="grid"><div><label>To</label><select id="bt"><option value="all">All customers ('+S.customers.length+')</option>'+custOpts("")+'</select></div></div><label style="font-size:13px;color:var(--mute)">Message (company update, holiday, reminder...)</label><textarea id="bm" maxlength="300" placeholder="Write your message here"></textarea><div class="row" style="margin-top:10px"><button class="p" onclick="sendBc()">'+(cfg?"Send message":"Prepare message")+'</button></div><p class="mute" style="margin-bottom:0">The customer also sees this message in the app under Notifications.</p></div>';
   h+='<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">SMS outbox ('+pending+' waiting)</h2><div class="row">'+(cfg&&pending?'<button class="p" onclick="autoAll()">Send all waiting</button>':"")+'<button onclick="markAllSms()">Mark all as sent</button><button onclick="clearSent()">Clear sent</button></div></div>'+(cfg?"":'<p class="mute">Without the SMS server, tap <b>Send SMS</b> to open the message in your phone\u2019s message app (sent from your own SIM), then tap <b>Mark sent</b>.</p>');
   h+=S.sms.length?S.sms.slice(0,100).map(function(m){
@@ -318,28 +303,50 @@ function smsView(){
   return h+'</div>'
 }
 /* ---------- login / session ---------- */
-function hashOf(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+function api(p,o){
+  o=o||{};var url=p.charAt(0)==="/"?p:"/api/"+p,h={"Content-Type":"application/json"};if(tok)h.Authorization="Bearer "+tok;
+  return fetch(url,{method:o.method||"GET",headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){
+    if(r.status===401&&tok&&p!=="login")logout(true);
+    if(!r.ok){var e=new Error(j.error||"Server error "+r.status);e.status=r.status;throw e}return j})},function(){var e=new Error("Could not reach the server. If it was asleep, wait a minute and try again.");e.status=0;throw e})
+}
+function pull(force){
+  if(!tok||(!force&&(dirty||saving)))return Promise.resolve();
+  return api("state").then(function(j){
+    S=j;["customers","loans","tx","notes","sms"].forEach(function(k){if(!Array.isArray(S[k]))S[k]=[]});if(!S.keys)S.keys={};
+    loading=false;loadErr=null;
+    if(me&&me.role==="host"&&!S.customers.length){var old=load();if(old&&old.customers&&old.customers.length){try{localStorage.removeItem(KEY)}catch(e){}S=Object.assign({},S,old,{rev:S.rev});dirty=true;push();toast("Your data from this phone was uploaded to the server.")}}
+    fixSel();render()
+  }).catch(function(e){if(e.status!==401){loading=false;loadErr=e.message;render()}})
+}
+function push(){
+  if(saving){clearTimeout(saveTimer);saveTimer=setTimeout(push,300);return}
+  if(!dirty||!tok)return;dirty=false;saving=true;
+  api("state",{method:"PUT",body:{state:S,rev:S.rev||0}}).then(function(j){S.rev=j.rev;S.notes=j.notes;S.keys=j.keys;if(tab==="note"||tab==="sms")render()},function(e){
+    if(e.status===409){toast("Data was changed on another device. The latest data is loaded.");saving=false;return pull(true)}
+    dirty=true;toast("Not saved: "+e.message+" Trying again...");setTimeout(function(){if(dirty)push()},5000)
+  }).then(function(){saving=false})
+}
 function guard(){if(Date.now()<lockUntil){toast("Too many wrong attempts. Try again in a minute.");return false}return true}
 function fail(m){tries++;if(tries>=5){lockUntil=Date.now()+60000;tries=0;toast("Too many wrong attempts. Try again in a minute.");return}toast(m)}
-function start(m){me=m;tries=0;try{localStorage.setItem(SKEY,JSON.stringify(m))}catch(e){}var t=document.getElementById("toast");if(t)t.style.display="none";check();tab=m.role==="customer"?"mine":"loans";fixSel();render()}
-function logout(){me=null;pend=editInst=editD=editTx=editC=null;try{localStorage.removeItem(SKEY)}catch(e){}render()}
+function start(j){
+  tok=j.token;me={role:j.role,cid:j.cid};tries=0;
+  try{localStorage.setItem(SKEY,JSON.stringify({token:tok,role:j.role,cid:j.cid}))}catch(e){}
+  var t=document.getElementById("toast");if(t)t.style.display="none";
+  tab=me.role==="customer"?"mine":"loans";loading=true;loadErr=null;render();pull(true)
+}
+function logout(expired){me=null;tok=null;S=seed();dirty=saving=loading=false;loadErr=null;pend=editInst=editD=editTx=editC=null;try{localStorage.removeItem(SKEY)}catch(e){}render();if(expired===true)toast("Please log in again.")}
 function login(kind){
   if(!guard())return;
-  if(kind==="staff"){
-    var u=V("mu").trim().toLowerCase(),p=V("mp");
-    hashOf(u+":"+p).then(function(h){var r=(u===HU&&h===HH)?"host":(u===MU&&h===MH)?"manager":null;if(!r){fail("Wrong username or password.");return}start({role:r})})
-  }else{
-    var acc=V("ca").trim().toUpperCase();
-    var c=acc&&S.customers.find(function(x){return x.acc&&String(x.acc).toUpperCase()===acc});
-    if(!c){fail("Account number not found.");return}
-    start({role:"customer",cid:c.id})
-  }
+  var b=kind==="staff"?{kind:"staff",username:V("mu").trim(),password:V("mp")}:{kind:"customer",acc:V("ca").trim()};
+  api("login",{method:"POST",body:b}).then(start,function(e){fail(e.message)})
 }
 function loginView(){return '<h1>Utkrisht Microcare Foundation</h1><p class="mute">Please log in.</p><div class="card"><h2>Customer login</h2><div class="grid"><div><label>Account number (letters and digits)</label><input id="ca" type="text" autocomplete="off" autocapitalize="characters"></div></div><button class="p" onclick="login(\'customer\')">Log in</button></div><div class="card"><h2>Staff login (Host / Manager)</h2><div class="grid"><div><label>Username</label><input id="mu" type="text" autocomplete="username" autocapitalize="none"></div><div><label>Password</label><input id="mp" type="password" autocomplete="current-password"></div></div><button class="p" onclick="login(\'staff\')">Log in</button></div>'}
 /* ---------- main render ---------- */
 function render(){
   var a=document.getElementById("app");
   if(!me){a.innerHTML=loginView();return}
+  if(loading){a.innerHTML='<div class="card"><h2>Loading...</h2><p class="mute">Please wait. The server can take up to a minute to wake up.</p></div>';return}
+  if(loadErr){a.innerHTML='<div class="card"><h2>Could not load data</h2><p class="mute">'+esc(loadErr)+'</p><button class="p" onclick="loadErr=null;loading=true;render();pull(true)">Try again</button> <button onclick="logout()">Logout</button></div>';return}
   var r=me.role,host=r==="host",cu=r==="customer";
   var tabs=cu?[["mine","My loans"],["stmt","My statement"],["note","Notifications"],["help","Help"]]:host?[["loans","All loans"],["stmt","Statements"],["add","Add / Edit"],["sms","SMS"],["note","Notifications"]]:[["loans","All loans"],["stmt","Statements"],["note","Notifications"]];
   if(!tabs.some(function(t){return t[0]===tab}))tab=tabs[0][0];
@@ -391,10 +398,11 @@ try{var th=localStorage.getItem("umf.theme");if(th)document.documentElement.setA
 document.body.appendChild(tb);paintTb();
 document.addEventListener("keydown",function(e){if(e.key!=="Enter"||me)return;var i=e.target.id;if(i==="ca")login("customer");else if(i==="mu"||i==="mp")login("staff")});
 /* ---------- start ---------- */
-S=load()||seed();
-["customers","loans","tx","notes","sms"].forEach(function(k){if(!Array.isArray(S[k]))S[k]=[]});if(!S.keys)S.keys={};
-try{var ss=JSON.parse(localStorage.getItem(SKEY)||"null");if(ss&&(ss.role==="host"||ss.role==="manager"||(ss.role==="customer"&&cust(ss.cid))))me=ss}catch(e){}
-if(me){tab=me.role==="customer"?"mine":"loans";check()}
-fixSel();save();render();
+S=seed();
+try{var ss=JSON.parse(localStorage.getItem(SKEY)||"null");if(ss&&ss.token&&ss.role){tok=ss.token;me={role:ss.role,cid:ss.cid};tab=me.role==="customer"?"mine":"loans";loading=true}}catch(e){}
+render();
+if(me)pull(true);
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible"&&me)pull()});
+setInterval(function(){if(me&&me.role!=="host"&&document.visibilityState==="visible")pull()},60000);
 
 </script></body></html>
