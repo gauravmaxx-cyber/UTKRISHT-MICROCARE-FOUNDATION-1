@@ -19,3 +19,8 @@ and the same secret, press Save, then Send test SMS to your own number.
 
 Notes: the app's page must be on your own website; the Claude preview page blocks outside connections.
 Keep the secret private. Start with `SMS_PROVIDER=log` to test the connection before real sending.
+
+## Run the app from this same server (recommended)
+Put the app file `index.html` next to `server.js` (it is already in this zip). Open your server address
+(for example https://your-service.onrender.com/) and the app opens there. In the app go to
+Host > SMS > Automatic SMS and use the same address (without /health) as the SMS server address.

@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f6b4f"><meta name="description" content="Loan and statement management for Utkrisht Microcare Foundation"><title>Utkrisht Microcare Foundation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap">
+<style>
+:root{--bg:#eef3f0;--card:#fff;--ink:#14231c;--mute:#5d6b63;--line:#dde6e0;--brand:#0f6b4f;--g1:#0b5a42;--g2:#22a67a;--cr:#0f7a3d;--dr:#b3261e;--warn:#9a5b00;--warnbg:#fff1d6;--sh:0 6px 20px rgba(15,60,45,.08);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1310;--card:#15211b;--ink:#e8f0eb;--mute:#9baba1;--line:#26362d;--brand:#3fbf8f;--g1:#0b3d2e;--g2:#17825e;--cr:#4cd07f;--dr:#ff8a80;--warn:#ffcc66;--warnbg:#3a2c0e;--sh:0 6px 20px rgba(0,0,0,.35)}}
+:root[data-theme="dark"]{--bg:#0b1310;--card:#15211b;--ink:#e8f0eb;--mute:#9baba1;--line:#26362d;--brand:#3fbf8f;--g1:#0b3d2e;--g2:#17825e;--cr:#4cd07f;--dr:#ff8a80;--warn:#ffcc66;--warnbg:#3a2c0e;--sh:0 6px 20px rgba(0,0,0,.35)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px/1.55 Inter,"Segoe UI",system-ui,sans-serif;background:var(--bg) radial-gradient(900px 400px at 85% -10%,rgba(34,166,122,.18),transparent 60%) no-repeat}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+h1,h2{font-family:Poppins,"Segoe UI",sans-serif;margin:0}
+h1{font-size:21px;font-weight:700;line-height:1.25}h2{font-size:17px;font-weight:600;margin-bottom:12px}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(217,145,0,.5)}70%{box-shadow:0 0 0 8px rgba(217,145,0,0)}100%{box-shadow:0 0 0 0 rgba(217,145,0,0)}}
+@keyframes slide{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:translate(-50%,16px)}to{opacity:1;transform:translate(-50%,0)}}
+.wrap>h1{background:linear-gradient(120deg,var(--g1),var(--g2));color:#fff;padding:26px 20px;border-radius:16px;margin-bottom:14px;box-shadow:var(--sh);animation:up .5s ease both}
+.wrap>h1::before{content:"🌱";display:inline-block;margin-right:10px;animation:float 3s ease-in-out infinite}
+.wrap>p.mute{animation:fade .6s .2s both}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;padding:18px 20px;border-radius:16px;color:#fff;background:linear-gradient(120deg,var(--g1),var(--g2));box-shadow:var(--sh);animation:up .5s ease both}
+header h1{color:#fff}header .mute{color:rgba(255,255,255,.82);font-size:13px}
+header button{background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.45)}header button:hover{background:rgba(255,255,255,.28)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:var(--sh);animation:up .45s ease both;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgba(15,60,45,.14)}
+.card:nth-of-type(2){animation-delay:.07s}.card:nth-of-type(3){animation-delay:.14s}.card:nth-of-type(4){animation-delay:.21s}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;animation:fade .5s .1s both}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 14px;min-height:40px;transition:transform .15s,box-shadow .2s,background .2s,border-color .2s}
+button{cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}@media (hover:hover){button:hover{box-shadow:0 4px 12px rgba(15,60,45,.18)}}button:active{transform:scale(.97)}
+.tabs button{border-radius:99px}
+button.p,.tabs button.on{background:#0f7a58;color:#fff;border-color:#0f7a58;font-weight:600}
+button.dr{background:#b3261e;color:#fff;border-color:#b3261e}
+td button{padding:4px 12px;min-height:32px;font-size:13px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+input:focus,select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(34,166,122,.2)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--g2);border-radius:14px;padding:14px;box-shadow:var(--sh);animation:up .5s ease both;transition:transform .25s}
+.stat:hover{transform:translateY(-4px)}
+.stat:nth-child(2){animation-delay:.06s}.stat:nth-child(3){animation-delay:.12s}.stat:nth-child(4){animation-delay:.18s}.stat:nth-child(5){animation-delay:.24s}
+.stat b{display:block;font:700 22px Poppins,Georgia,serif}.stat span{color:var(--mute);font-size:13px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr{animation:fade .45s both;transition:background .2s}tr:hover td{background:rgba(34,166,122,.08)}
+tr:nth-child(2){animation-delay:.04s}tr:nth-child(3){animation-delay:.08s}tr:nth-child(4){animation-delay:.12s}tr:nth-child(5){animation-delay:.16s}tr:nth-child(6){animation-delay:.2s}tr:nth-child(7){animation-delay:.24s}tr:nth-child(8){animation-delay:.28s}
+td.n,th.n{text-align:right}
+.cr{color:var(--cr);font-weight:600}.dr{color:var(--dr);font-weight:600}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:600;border:1px solid var(--line)}
+.tag.ok{color:var(--cr);background:rgba(34,166,122,.12);border-color:transparent}
+.tag.soon{background:var(--warnbg);color:var(--warn);border-color:transparent;animation:pulse 1.8s infinite}
+.tag.end{color:var(--dr);background:rgba(179,38,30,.1);border-color:transparent}
+.note{padding:12px;border-radius:10px;border:1px solid var(--line);border-left:4px solid var(--line);margin-bottom:8px;animation:slide .4s ease both}
+.note.new{background:var(--warnbg);border-color:transparent;border-left-color:#d99100}
+.note:nth-child(3){animation-delay:.06s}.note:nth-child(4){animation-delay:.12s}.note:nth-child(5){animation-delay:.18s}
+.note small{color:var(--mute);display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.grid label{font-size:13px;color:var(--mute);display:block;margin-bottom:2px}.grid input,.grid select{width:100%}
+.mute{color:var(--mute)}
+.badge{background:var(--dr);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;margin-left:6px;animation:pulse 1.8s infinite}
+#toast{animation:pop .3s ease}
+.lcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.lcard{border:1px solid var(--line);border-left:4px solid var(--g2);border-radius:12px;padding:6px 14px;animation:up .45s ease both}
+.lcard:nth-child(2){animation-delay:.08s}.lcard:nth-child(3){animation-delay:.16s}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.lrow:last-child{border-bottom:0}.lrow span{color:var(--mute);font-size:13px}.lrow b{font-weight:600;text-align:right}
+.noanim *{animation:none!important}
+input:-webkit-autofill{-webkit-box-shadow:0 0 0 40px var(--card) inset;-webkit-text-fill-color:var(--ink)}
+:root[data-theme="dark"]{color-scheme:dark}:root[data-theme="light"]{color-scheme:light}
+#themebtn{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font-size:20px;z-index:15;box-shadow:var(--sh)}
+.det{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;background:rgba(34,166,122,.08);border-radius:12px;padding:12px}
+.det span{display:block;color:var(--mute);font-size:12px}.det b{font-weight:600;word-break:break-word}
+a.call{display:inline-block;background:#0f7a58;color:#fff;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:600;font-size:17px}
+.wrap{padding-bottom:80px}
+a.call.sm{font-size:14px;padding:6px 12px}textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:90px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+var KEY="loanapp.v2",SKEY="umf.session",HU="umf.host",HH="3bbb5a01dd0bdd8af61b33002676f682b00bd6ac563b629f53452370b42e6296",MU="umf.manager",MH="84ad28d6a9a75dcfa0b642107098eceddbd79d6e7a91b266a01ca802c074cb52";
+var S,me=null,tab="loans",selC=null,pend=null,editInst=null,editD=null,editTx=null,editC=null,tries=0,lockUntil=0;
+var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function dfmt(s){if(!s)return "";var p=String(s).split("-");return p.length===3?p[2]+"-"+MON[+p[1]-1]+"-"+p[0]:s}
+function today(){return new Date(new Date().toDateString())}
+function addM(s,m){var d=new Date(s+"T00:00:00");d.setMonth(d.getMonth()+m);return d}
+function endDate(l){var d;if(l.days){d=new Date(l.start+"T00:00:00");d.setDate(d.getDate()+l.days)}else d=addM(l.start,l.months);if(l.adj)d.setDate(d.getDate()+l.adj);return d}
+function endOf(l){return fmt(endDate(l))}
+function dleft(l){return Math.round((endDate(l)-today())/864e5)}
+function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+function rs(n){return "Rs."+Math.round(n).toLocaleString("en-IN")}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function emi(l){if(l.inst>0)return l.inst;if(l.days)return l.amount*(1+l.rate/100*l.days/30)/l.days;var r=l.rate/1200,n=l.months;return r?l.amount*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):l.amount/n}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function load(){try{var v=localStorage.getItem(KEY);if(v)return JSON.parse(v)}catch(e){}return null}
+function seed(){return{customers:[],loans:[],tx:[],notes:[],sms:[],keys:{}}}
+function cust(id){return S.customers.find(function(c){return c.id===id})}
+function cname(id){var c=cust(id);return c?c.name:"?"}
+function term(l){return(l.days?l.days+" days":l.months+" months")+(l.adj?" ("+(l.adj>0?"+":"")+l.adj+" d)":"")}
+function statusText(l){var d=dleft(l);return d<0?"Ended":d<=7?d+" days left":"Active ("+d+" days left)"}
+function statusHtml(l){var d=dleft(l);return d<0?'<span class="tag end">Ended</span>':d<=7?'<span class="tag soon">'+d+' days left</span>':'<span class="tag ok">Active ('+d+' days left)</span>'}
+function H(){if(!me||me.role!=="host"){toast("Only the host can do this.");return false}return true}
+function toast(t){var d=document.getElementById("toast");if(!d){d=document.createElement("div");d.id="toast";d.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:20;max-width:90%";document.body.appendChild(d)}d.textContent=t;d.style.display="block";clearTimeout(d.t);d.t=setTimeout(function(){d.style.display="none"},3500)}
+function note(to,text,key){if(S.keys[key])return;S.keys[key]=1;S.notes.unshift({id:uid(),to:to,text:text,date:fmt(today()),read:false})}
+function check(){
+  S.loans.forEach(function(l){
+    var c=cust(l.cid);if(!c)return;var d=dleft(l),e=dfmt(endOf(l)),k=l.id+"-"+(l.adj||0),amt=inr(l.amount);
+    if(d<0){note(l.cid,"Hello "+c.name+", your loan of "+amt+" ended on "+e+".","end-"+k);note("manager",c.name+"'s loan of "+amt+" ended on "+e+".","mend-"+k)}
+    else if(d<=7){note(l.cid,"Hello "+c.name+", your loan ends in "+d+" days ("+e+").","soon-"+k);note("manager",c.name+"'s loan ends in "+d+" days ("+e+").","msoon-"+k)}
+  });save()
+}
+function mine(){var to=me.role==="customer"?me.cid:"manager";return S.notes.filter(function(n){return n.to===to})}
+function readAll(){mine().forEach(function(n){n.read=true});save();render()}
+/* ---------- delete / edit helpers ---------- */
+function ask(k){pend=k;render()}
+function delBtn(k,fn){return pend===k?'<button class="dr" onclick="'+fn+'">Confirm delete</button> <button onclick="ask(null)">Cancel</button>':'<button onclick="ask(\''+k+'\')">Delete</button>'}
+function setC(v){selC=v;document.querySelectorAll("select.cs").forEach(function(s){s.value=v})}
+function fixSel(){if(!cust(selC))selC=S.customers[0]?S.customers[0].id:null}
+function delLoan(id){if(!H())return;S.loans=S.loans.filter(function(x){return x.id!==id});pend=null;save();render();toast("Loan deleted")}
+function delTx(id){if(!H())return;S.tx=S.tx.filter(function(x){return x.id!==id});pend=null;save();render();toast("Entry deleted")}
+function delCust(id){if(!H())return;S.customers=S.customers.filter(function(x){return x.id!==id});S.loans=S.loans.filter(function(x){return x.cid!==id});S.tx=S.tx.filter(function(x){return x.cid!==id});S.notes=S.notes.filter(function(x){return x.to!==id});S.sms=S.sms.filter(function(x){return x.cid!==id});fixSel();pend=null;save();render();toast("Customer and all their data deleted")}
+function resetAll(){if(!H())return;S=seed();selC=null;pend=null;save();render();toast("All data deleted")}
+function editT(id){editTx=id;editC=null;if(id){var t=S.tx.find(function(x){return x.id===id});if(t)selC=t.cid;tab="add"}render()}
+function editCu(id){editC=id;editTx=null;if(id)tab="add";render()}
+function editI(id){editInst=id;pend=null;render()}
+function saveInst(id,auto){if(!H())return;var l=S.loans.find(function(x){return x.id===id});if(!l)return;var v=auto?0:+document.getElementById("ei").value;if(!auto&&!(v>0)){toast("Enter a valid instalment amount.");return}l.inst=v;editInst=null;save();render();toast(auto?"Instalment set to auto-calculate":"Instalment updated")}
+function editDays(id){editD=id;pend=null;render()}
+function saveDays(id){if(!H())return;var l=S.loans.find(function(x){return x.id===id});if(!l)return;var v=parseInt(document.getElementById("ed").value,10);if(!v){toast("Enter days to add (e.g. 10) or remove (e.g. -5).");return}l.adj=(l.adj||0)+v;editD=null;check();render();toast("Active days changed. New end date: "+dfmt(endOf(l)))}
+function instCell(l,mg){var suf=l.days?" /day":" /month";if(!mg)return inr(emi(l))+suf;if(editInst===l.id)return '<input id="ei" type="number" min="1" value="'+Math.round(emi(l))+'" style="width:96px;min-height:32px;padding:4px 8px"> <button onclick="saveInst(\''+l.id+'\')">Save</button> <button onclick="saveInst(\''+l.id+'\',true)">Auto</button> <button onclick="editI(null)">Cancel</button>';return inr(emi(l))+suf+' <button onclick="editI(\''+l.id+'\')">Edit</button>'}
+function actCell(l){if(editD===l.id)return '<input id="ed" type="number" placeholder="+10 or -5" style="width:100px;min-height:32px;padding:4px 8px"> <button onclick="saveDays(\''+l.id+'\')">Save</button> <button onclick="editDays(null)">Cancel</button>';return delBtn("l"+l.id,"delLoan('"+l.id+"')")+' <button onclick="editDays(\''+l.id+'\')">Active days</button>'}
+/* ---------- statements ---------- */
+function stmtData(cid){var bal=0,cr=0,dr=0,fi=0;var rows=S.tx.filter(function(t){return t.cid===cid}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0}).map(function(t){var f=t.fine||0;if(t.type==="credit"){bal+=t.amt;cr+=t.amt}else{bal-=t.amt;dr+=t.amt}bal-=f;fi+=f;return Object.assign({},t,{bal:bal,f:f})});return{rows:rows,cr:cr,dr:dr,fi:fi,bal:bal}}
+function custOpts(sel){return S.customers.map(function(c){return '<option value="'+c.id+'"'+(c.id===sel?" selected":"")+'>'+esc(c.name)+'</option>'}).join("")}
+function csel(id,rerender){return '<select id="'+id+'" class="cs" onchange="setC(this.value)'+(rerender?';render()':'')+'">'+custOpts(selC)+'</select>'}
+function pdfBtn(cid){return '<button class="p" onclick="pdfOne(\''+cid+'\')">Download PDF</button>'}
+function stmtView(cid){
+  var c=cust(cid),host=me.role==="host",st=me.role!=="customer";
+  if(!c)return '<div class="card"><h2>Bank statement</h2><p class="mute">No customer yet.</p></div>';
+  var d=stmtData(cid);
+  var h='<div class="card">'+(st?'<div class="row" style="margin-bottom:10px"><b>Customer:</b>'+csel("sc",true)+'</div>':"")+'<h2>Bank statement</h2>'+
+  '<div class="det"><div><span>Name</span><b>'+esc(c.name)+'</b></div><div><span>Father\u2019s name</span><b>'+esc(c.father||"-")+'</b></div><div><span>Mobile</span><b>'+esc(c.phone||"-")+'</b></div><div><span>Account no.</span><b>'+esc(c.acc||"-")+'</b></div></div>'+
+  '<div class="stats" style="margin-top:12px"><div class="stat"><b class="cr">'+inr(d.cr)+'</b><span>Total credit</span></div><div class="stat"><b class="dr">'+inr(d.dr)+'</b><span>Total debit</span></div><div class="stat"><b class="dr">'+inr(d.fi)+'</b><span>Total fine</span></div><div class="stat"><b>'+inr(d.bal)+'</b><span>Balance</span></div></div>'+
+  '<div class="row" style="margin-bottom:12px">'+pdfBtn(cid)+(st?'<button onclick="pdfAll()">Download all customers (PDF)</button>':"")+'</div>';
+  if(!d.rows.length)return h+'<p class="mute">No transactions yet.</p></div>';
+  return h+'<div class="scroll"><table><tr><th>Date</th><th>Description</th><th class="n">Debit</th><th class="n">Credit</th><th class="n">Fine</th><th class="n">Balance</th>'+(host?"<th></th>":"")+'</tr>'+d.rows.slice().reverse().map(function(t){return '<tr><td>'+dfmt(t.date)+'</td><td>'+esc(t.note||"-")+'</td><td class="n dr">'+(t.type==="debit"?inr(t.amt):"")+'</td><td class="n cr">'+(t.type==="credit"?inr(t.amt):"")+'</td><td class="n dr">'+(t.f?inr(t.f):"")+'</td><td class="n">'+inr(t.bal)+'</td>'+(host?'<td>'+delBtn("t"+t.id,"delTx('"+t.id+"')")+' <button onclick="editT(\''+t.id+'\')">Edit</button></td>':"")+'</tr>'}).join("")+'</table></div></div>'
+}
+/* ---------- PDF (no outside library needed) ---------- */
+function pl(s,w){return(String(s)+" ".repeat(w)).slice(0,w)}
+function pr(s,w){return(" ".repeat(w)+String(s)).slice(-w)}
+function pdfEsc(t){return String(t).replace(/[^\x20-\x7e]/g,"?").replace(/\\/g,"\\\\").replace(/\(/g,"\\(").replace(/\)/g,"\\)")}
+function buildPDF(pages){
+  var o=[],add=function(s){o.push(s);return o.length};
+  add("<< /Type /Catalog /Pages 2 0 R >>");add("");
+  add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
+  add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>");
+  var kids=[];
+  pages.forEach(function(pg){
+    var c="BT\n",y=800;
+    pg.forEach(function(l){var s=l.s||9;c+="/"+(l.b?"F2":"F1")+" "+s+" Tf 1 0 0 1 40 "+y+" Tm ("+pdfEsc(l.t)+") Tj\n";y-=s>11?18:13});
+    c+="ET";
+    var ci=add("<< /Length "+c.length+" >>\nstream\n"+c+"\nendstream");
+    kids.push(add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents "+ci+" 0 R >>")+" 0 R")
+  });
+  o[1]="<< /Type /Pages /Kids ["+kids.join(" ")+"] /Count "+kids.length+" >>";
+  var out="%PDF-1.4\n",off=[];
+  o.forEach(function(x,i){off.push(out.length);out+=(i+1)+" 0 obj\n"+x+"\nendobj\n"});
+  var xr=out.length;
+  out+="xref\n0 "+(o.length+1)+"\n0000000000 65535 f \n"+off.map(function(n){return String(n).padStart(10,"0")+" 00000 n \n"}).join("")+"trailer\n<< /Size "+(o.length+1)+" /Root 1 0 R >>\nstartxref\n"+xr+"\n%%EOF";
+  return new Blob([out],{type:"application/pdf"})
+}
+function paginate(lines){var P=[[]],n=0;lines.forEach(function(l){if(l.pb){P.push([]);n=0;return}if(n>=54){P.push([]);n=0}P[P.length-1].push(l);n++});return P.filter(function(p){return p.length})}
+function custLines(cid){
+  var c=cust(cid),d=stmtData(cid),L=[],ls=S.loans.filter(function(l){return l.cid===cid});
+  L.push({t:"UTKRISHT MICROCARE FOUNDATION",b:1,s:14},{t:"Customer Statement    Generated: "+dfmt(fmt(today()))},{t:""},
+    {t:"Name          : "+c.name,b:1},{t:"Father's name : "+(c.father||"-")},{t:"Mobile        : "+(c.phone||"-")},{t:"Account no.   : "+c.acc},{t:""},{t:"LOANS",b:1});
+  if(!ls.length)L.push({t:"No loans."});
+  ls.forEach(function(l){L.push({t:"Loan "+rs(l.amount)+"   Interest "+l.rate+"%"+(l.days?"/month":"/year")+"   Term "+term(l)},{t:"  Start "+dfmt(l.start)+"  End "+dfmt(endOf(l))+"  Instalment "+rs(emi(l))+(l.days?"/day":"/month")+"  "+statusText(l)})});
+  L.push({t:""},{t:"STATEMENT",b:1},{t:pl("Date",12)+pl("Description",24)+pr("Debit",12)+pr("Credit",12)+pr("Fine",10)+pr("Balance",13),b:1});
+  d.rows.forEach(function(t){L.push({t:pl(dfmt(t.date),12)+pl(t.note||"-",24)+pr(t.type==="debit"?rs(t.amt):"",12)+pr(t.type==="credit"?rs(t.amt):"",12)+pr(t.f?rs(t.f):"",10)+pr(rs(t.bal),13)})});
+  if(!d.rows.length)L.push({t:"No transactions."});
+  L.push({t:""},{t:"Total credit: "+rs(d.cr)+"   Total debit: "+rs(d.dr)+"   Total fine: "+rs(d.fi),b:1},{t:"Balance: "+rs(d.bal),b:1});
+  return L
+}
+var DL=null;
+try{if(window.claude&&claude.use)claude.use("downloads").then(function(d){DL=d}).catch(function(){})}catch(e){}
+function anchorDl(blob,name){var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},1500);toast("PDF downloaded")}
+function dl(blob,name){
+  if(DL){DL.save({filename:name,data:blob}).then(function(){toast("PDF saved")}).catch(function(e){var c=e&&e.code;if(c==="declined")toast("Download cancelled.");else if(c==="host_unavailable")toast("Please open this page in a browser to save the PDF.");else anchorDl(blob,name)});return}
+  anchorDl(blob,name)
+}
+function safe(s){return String(s).replace(/[^A-Za-z0-9]+/g,"_")}
+function pdfOne(cid){var c=cust(cid);if(!c||(me.role==="customer"&&me.cid!==cid))return;dl(buildPDF(paginate(custLines(cid))),"Statement_"+safe(c.name)+"_"+safe(c.acc)+".pdf")}
+function pdfAll(){if(me.role==="customer")return;if(!S.customers.length){toast("No customers yet.");return}var L=[];S.customers.forEach(function(c,i){if(i)L.push({pb:1});L=L.concat(custLines(c.id))});dl(buildPDF(paginate(L)),"All_customers_statements_"+fmt(today())+".pdf")}
+/* ---------- loans views ---------- */
+function loansTable(list){
+  var host=me.role==="host";
+  if(!list.length)return '<p class="mute">No loans yet.</p>';
+  return '<div class="scroll"><table><tr><th>Customer</th><th class="n">Amount</th><th class="n">Interest</th><th>Term</th><th>Start</th><th>End</th><th class="n">Instalment</th><th>Status</th>'+(host?"<th></th>":"")+'</tr>'+list.map(function(l){return '<tr><td>'+esc(cname(l.cid))+'</td><td class="n">'+inr(l.amount)+'</td><td class="n">'+l.rate+'%'+(l.days?" /month":" /year")+'</td><td>'+term(l)+'</td><td>'+dfmt(l.start)+'</td><td>'+dfmt(endOf(l))+'</td><td class="n">'+instCell(l,host)+'</td><td>'+statusHtml(l)+'</td>'+(host?'<td>'+actCell(l)+'</td>':"")+'</tr>'}).join("")+'</table></div>'
+}
+function loanCards(list){
+  if(!list.length)return '<p class="mute">No loans yet.</p>';
+  return '<div class="lcards">'+list.map(function(l){var rows=[["Amount",inr(l.amount)],["Interest",l.rate+"%"+(l.days?" /month":" /year")],["Term",term(l)],["Start date",dfmt(l.start)],["End date",dfmt(endOf(l))],[l.days?"Daily instalment":"Monthly instalment",inr(emi(l))],["Status",statusHtml(l)]];return '<div class="lcard">'+rows.map(function(r){return '<div class="lrow"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join("")+'</div>'}).join("")+'</div>'
+}
+/* ---------- host forms ---------- */
+function custList(){return '<div class="card"><h2>Customers</h2>'+(S.customers.length?'<div class="scroll"><table><tr><th>Name</th><th>Father\u2019s name</th><th>Account no.</th><th>Mobile</th><th></th></tr>'+S.customers.map(function(c){return '<tr><td>'+esc(c.name)+'</td><td>'+esc(c.father||"-")+'</td><td>'+esc(c.acc||"-")+'</td><td>'+esc(c.phone||"-")+'</td><td>'+delBtn("c"+c.id,"delCust('"+c.id+"')")+' <button onclick="editCu(\''+c.id+'\')">Edit</button></td></tr>'}).join("")+'</table></div><p class="mute">Deleting a customer also deletes their loans, entries and notifications.</p>':'<p class="mute">No customers yet.</p>')+'</div>'}
+function addView(){
+  var t=(editTx&&S.tx.find(function(x){return x.id===editTx}))||{},c=(editC&&cust(editC))||{};
+  var sel=function(v,x){return v===x?" selected":""};
+  return '<div class="card"><h2>'+(t.id?"Edit entry":"New entry (credit / debit)")+'</h2><div class="grid"><div><label>Customer</label>'+csel("tc")+'</div><div><label>Type</label><select id="tt"><option value="credit"'+sel(t.type,"credit")+'>Credit</option><option value="debit"'+sel(t.type,"debit")+'>Debit</option></select></div><div><label>Amount (₹)</label><input id="ta" type="number" min="1" value="'+(t.amt||"")+'"></div><div><label>Late payment fine (₹, optional)</label><input id="tf" type="number" min="0" value="'+(t.fine||"")+'"></div><div><label>Date</label><input id="td" type="date" value="'+(t.date||fmt(today()))+'"></div><div><label>Description</label><input id="tn" type="text" value="'+esc(t.note||"")+'"></div></div><button class="p" onclick="saveTx()">'+(t.id?"Update entry":"Save entry")+'</button>'+(t.id?' <button onclick="editT(null)">Cancel</button>':"")+'</div>'+
+  '<div class="card"><h2>'+(c.id?"Edit customer":"New customer")+'</h2><div class="grid"><div><label>Name</label><input id="cn" type="text" value="'+esc(c.name||"")+'"></div><div><label>Father\u2019s name</label><input id="cf" type="text" value="'+esc(c.father||"")+'"></div><div><label>Mobile number</label><input id="cp" type="tel" value="'+esc(c.phone||"")+'"></div><div><label>Account number (letters and digits)</label><input id="cacc" type="text" autocapitalize="characters" value="'+esc(c.acc||"")+'"></div></div><button class="p" onclick="saveCust()">'+(c.id?"Update customer":"Add customer")+'</button>'+(c.id?' <button onclick="editCu(null)">Cancel</button>':"")+'</div>'+
+  custList()+
+  '<div class="card"><h2>New loan</h2><div class="grid"><div><label>Customer</label>'+csel("lc")+'</div><div><label>Amount (₹)</label><input id="la" type="number" min="1"></div><div><label>Interest (% per year)</label><input id="lr" type="number" step="0.1" value="12"></div><div><label>Term (months)</label><input id="lm" type="number" min="1"></div><div><label>Instalment per month (₹) - leave empty to auto-calculate</label><input id="li" type="number" min="0"></div><div><label>Start date</label><input id="ls" type="date" value="'+fmt(today())+'"></div></div><button class="p" onclick="addLoan()">Add loan</button></div>'+
+  '<div class="card"><h2>New short-term loan (in days)</h2><div class="grid"><div><label>Customer</label>'+csel("dc")+'</div><div><label>Amount (₹)</label><input id="da" type="number" min="1"></div><div><label>Interest (% per month, simple)</label><input id="dri" type="number" step="0.1" value="12"></div><div><label>Term (days)</label><input id="dd" type="number" min="1"></div><div><label>Instalment per day (₹) - leave empty to auto-calculate</label><input id="di" type="number" min="0"></div><div><label>Start date</label><input id="ds" type="date" value="'+fmt(today())+'"></div></div><button class="p" onclick="addLoanDays()">Add short-term loan</button></div>'+
+  '<div class="card"><h2>Reset</h2><p class="mute">Delete every customer, loan, entry and notification from this browser.</p>'+delBtn("reset","resetAll()")+'</div>'
+}
+function V(id){return document.getElementById(id).value}
+function saveTx(){
+  if(!H())return;
+  var c=V("tc"),a=+V("ta"),f=+V("tf")||0;
+  if(!cust(c)){toast("Add a customer first.");return}
+  if(!(a>0)){toast("Enter a valid amount.");return}
+  if(f<0){toast("Fine cannot be negative.");return}
+  var o={cid:c,date:V("td")||fmt(today()),type:V("tt"),amt:a,fine:f,note:V("tn").trim()};
+  if(editTx){var t=S.tx.find(function(x){return x.id===editTx});if(t)Object.assign(t,o)}else{var nt=Object.assign({id:uid()},o);S.tx.push(nt);var cc=cust(c),mm=txSms(cc,nt);qSms(cc,mm);note(c,mm.replace("Utkrisht Microcare: ",""),"tx-"+nt.id)}
+  var isNew=!editTx;editTx=null;selC=c;save();render();toast(isNew?"Entry saved. The SMS is ready in the SMS tab.":"Entry updated")
+}
+function saveCust(){
+  if(!H())return;
+  var n=V("cn").trim(),f=V("cf").trim(),p=V("cp").trim(),acc=V("cacc").trim().toUpperCase();
+  if(!n){toast("Enter the customer name.");return}
+  if(p.replace(/\D/g,"").length<10){toast("Enter a valid mobile number.");return}
+  if(!/^[A-Z0-9\-\/]{6,30}$/.test(acc)){toast("Account number must be 6 or more letters/digits.");return}
+  if(S.customers.some(function(c){return c.id!==editC&&String(c.acc||"").toUpperCase()===acc})){toast("This account number already exists.");return}
+  if(editC){var c=cust(editC);if(c){c.name=n;c.father=f;c.phone=p;c.acc=acc}}else{var id=uid();S.customers.push({id:id,name:n,father:f,phone:p,acc:acc});selC=id}
+  var was=editC;editC=null;save();render();toast(was?"Customer updated":"Customer added")
+}
+function addLoan(){
+  if(!H())return;
+  var a=+V("la"),r=+V("lr"),m=+V("lm"),s=V("ls");
+  if(!cust(V("lc"))||!(a>0&&m>0&&s)){toast("Choose a customer and enter the amount, months and start date.");return}
+  S.loans.push({id:uid(),cid:V("lc"),amount:a,rate:r||0,months:m,start:s,inst:+V("li")||0});check();render();toast("Loan added")
+}
+function addLoanDays(){
+  if(!H())return;
+  var a=+V("da"),r=+V("dri"),n=+V("dd"),s=V("ds");
+  if(!cust(V("dc"))||!(a>0&&n>0&&s)){toast("Choose a customer and enter the amount, days and start date.");return}
+  S.loans.push({id:uid(),cid:V("dc"),amount:a,rate:r||0,days:n,months:0,start:s,inst:+V("di")||0});check();render();toast("Short-term loan added")
+}
+/* ---------- SMS outbox (opens the host's own phone SMS app) ---------- */
+function maskAcc(a){return "****"+String(a||"").slice(-4)}
+function qSms(c,text){var m={id:uid(),cid:c.id,phone:c.phone,text:text,date:fmt(today()),sent:false};S.sms.unshift(m);autoSend(m)}
+function smsCfg(){try{var c=JSON.parse(localStorage.getItem("umf.smscfg")||"null");return c&&c.url&&c.key?c:null}catch(e){return null}}
+function smsPost(c,to,text){return fetch(c.url.replace(/\/+$/,"")+"/send",{method:"POST",headers:{"Content-Type":"application/json","x-api-secret":c.key},body:JSON.stringify({to:to,message:text})}).then(function(r){return r.json().catch(function(){return{}}).then(function(j){if(!r.ok)throw new Error(j.error||"Server error "+r.status)})}).catch(function(e){throw new Error(e&&e.message&&e.message!=="Failed to fetch"?e.message:"Could not reach the SMS server.")})}
+function autoSend(m){
+  var c=smsCfg();if(!c||m.sent||m.busy)return;
+  m.busy=true;m.err=null;
+  smsPost(c,m.phone,m.text).then(function(){m.sent=true;m.auto=true},function(e){m.err=e.message}).then(function(){m.busy=false;save();if(me&&me.role==="host"&&tab==="sms")render()})
+}
+function retrySms(id){var m=S.sms.find(function(x){return x.id===id});if(m){autoSend(m);render()}}
+function autoAll(){if(!H())return;S.sms.filter(function(m){return!m.sent}).forEach(autoSend);render()}
+function saveSmsCfg(){
+  if(!H())return;
+  var u=V("su").trim(),k=V("sk"),old=smsCfg();
+  if(!/^https:\/\/|^http:\/\/localhost|^http:\/\/127\./.test(u)){toast("Enter the SMS server address starting with https://");return}
+  if(!k&&!old){toast("Enter the secret key.");return}
+  try{localStorage.setItem("umf.smscfg",JSON.stringify({url:u,key:k||old.key}))}catch(e){toast("Could not save settings in this browser.");return}
+  render();toast("Automatic SMS is ON");autoAll()
+}
+function clearSmsCfg(){if(!H())return;try{localStorage.removeItem("umf.smscfg")}catch(e){}render();toast("Automatic SMS is OFF")}
+function testSms(){
+  if(!H())return;var c=smsCfg(),n=V("st").trim();
+  if(!c){toast("Save the server address and secret first.");return}
+  if(n.replace(/\D/g,"").length<10){toast("Enter your mobile number for the test.");return}
+  toast("Sending test SMS...");
+  smsPost(c,n,"Utkrisht Microcare: test message. Automatic SMS is working.").then(function(){toast("Test SMS sent. Check your phone.")},function(e){toast("Test failed: "+e.message)})
+}
+function txSms(c,t){var d=stmtData(c.id);return "Utkrisht Microcare: "+rs(t.amt)+" "+(t.type==="credit"?"credited to":"debited from")+" A/c "+maskAcc(c.acc)+" on "+dfmt(t.date)+"."+(t.fine?" Late fine "+rs(t.fine)+" charged.":"")+" Bal "+rs(d.bal)+". Help 9628835330"}
+function sendBc(){
+  if(!H())return;
+  var m=V("bm").trim(),to=V("bt");
+  if(m.length<5){toast("Write the message first.");return}
+  var list=to==="all"?S.customers:[cust(to)].filter(Boolean);
+  if(!list.length){toast("No customer to send to.");return}
+  var id=uid();
+  list.forEach(function(c){qSms(c,m);note(c.id,m,"bc-"+id+"-"+c.id)});
+  save();render();toast("Message ready for "+list.length+" customer"+(list.length>1?"s":"")+". Send each one below.")
+}
+function markSms(id){if(!H())return;var m=S.sms.find(function(x){return x.id===id});if(m){m.sent=true;save();render()}}
+function markAllSms(){if(!H())return;S.sms.forEach(function(m){m.sent=true});save();render()}
+function clearSent(){if(!H())return;S.sms=S.sms.filter(function(m){return!m.sent});save();render();toast("Sent messages cleared")}
+function delSms(id){if(!H())return;S.sms=S.sms.filter(function(x){return x.id!==id});pend=null;save();render()}
+function copySms(id){
+  var m=S.sms.find(function(x){return x.id===id});if(!m)return;
+  function fb(){var t=document.createElement("textarea");t.value=m.text;document.body.appendChild(t);t.select();try{document.execCommand("copy");toast("Message copied")}catch(e){toast("Copy is not allowed here. Select the text and copy it.")}t.remove()}
+  try{navigator.clipboard.writeText(m.text).then(function(){toast("Message copied")},fb)}catch(e){fb()}
+}
+function smsView(){
+  var cfg=smsCfg(),pending=S.sms.filter(function(m){return!m.sent}).length;
+  var h='<div class="card"><h2>Automatic SMS</h2><p class="mute">'+(cfg?"ON: messages go to customers\u2019 mobile numbers automatically.":"OFF: messages wait in the outbox below. Connect your SMS server to send them automatically.")+'</p><div class="grid"><div><label>SMS server address</label><input id="su" type="url" placeholder="https://your-sms-server.example.com" value="'+esc(cfg?cfg.url:"")+'"></div><div><label>Secret key'+(cfg?" (saved, leave empty to keep)":"")+'</label><input id="sk" type="password" autocomplete="off"></div><div><label>Your mobile number (for test)</label><input id="st" type="tel"></div></div><div class="row"><button class="p" onclick="saveSmsCfg()">Save</button><button onclick="testSms()">Send test SMS</button>'+(cfg?'<button onclick="clearSmsCfg()">Turn off</button>':"")+'</div></div>';
+  h+='<div class="card"><h2>Send a message to customers</h2><div class="grid"><div><label>To</label><select id="bt"><option value="all">All customers ('+S.customers.length+')</option>'+custOpts("")+'</select></div></div><label style="font-size:13px;color:var(--mute)">Message (company update, holiday, reminder...)</label><textarea id="bm" maxlength="300" placeholder="Write your message here"></textarea><div class="row" style="margin-top:10px"><button class="p" onclick="sendBc()">'+(cfg?"Send message":"Prepare message")+'</button></div><p class="mute" style="margin-bottom:0">The customer also sees this message in the app under Notifications.</p></div>';
+  h+='<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">SMS outbox ('+pending+' waiting)</h2><div class="row">'+(cfg&&pending?'<button class="p" onclick="autoAll()">Send all waiting</button>':"")+'<button onclick="markAllSms()">Mark all as sent</button><button onclick="clearSent()">Clear sent</button></div></div>'+(cfg?"":'<p class="mute">Without the SMS server, tap <b>Send SMS</b> to open the message in your phone\u2019s message app (sent from your own SIM), then tap <b>Mark sent</b>.</p>');
+  h+=S.sms.length?S.sms.slice(0,100).map(function(m){
+    var c=cust(m.cid),href="sms:"+encodeURIComponent(m.phone)+"?&body="+encodeURIComponent(m.text);
+    var st=m.busy?"Sending...":m.sent?(m.auto?"Sent automatically":"Sent"):m.err?"Failed: "+esc(m.err):"Waiting";
+    return '<div class="note'+(m.sent?"":" new")+'"><b>'+esc(c?c.name:"Deleted customer")+'</b> · '+esc(m.phone)+'<div style="margin:6px 0">'+esc(m.text)+'</div><small>'+dfmt(m.date)+' · '+st+'</small><div class="row" style="margin-top:8px">'+(m.sent||m.busy?"":(cfg?'<button onclick="retrySms(\''+m.id+'\')">'+(m.err?"Retry":"Send now")+'</button>':"")+'<a class="call sm" href="'+href+'" target="_top">Send from my phone</a>')+'<button onclick="copySms(\''+m.id+'\')">Copy</button>'+(m.sent?"":'<button onclick="markSms(\''+m.id+'\')">Mark sent</button>')+delBtn("s"+m.id,"delSms('"+m.id+"')")+'</div></div>'
+  }).join(""):'<p class="mute">No messages yet.</p>';
+  return h+'</div>'
+}
+/* ---------- login / session ---------- */
+function hashOf(t){return crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,"0")}).join("")})}
+function guard(){if(Date.now()<lockUntil){toast("Too many wrong attempts. Try again in a minute.");return false}return true}
+function fail(m){tries++;if(tries>=5){lockUntil=Date.now()+60000;tries=0;toast("Too many wrong attempts. Try again in a minute.");return}toast(m)}
+function start(m){me=m;tries=0;try{localStorage.setItem(SKEY,JSON.stringify(m))}catch(e){}var t=document.getElementById("toast");if(t)t.style.display="none";check();tab=m.role==="customer"?"mine":"loans";fixSel();render()}
+function logout(){me=null;pend=editInst=editD=editTx=editC=null;try{localStorage.removeItem(SKEY)}catch(e){}render()}
+function login(kind){
+  if(!guard())return;
+  if(kind==="staff"){
+    var u=V("mu").trim().toLowerCase(),p=V("mp");
+    hashOf(u+":"+p).then(function(h){var r=(u===HU&&h===HH)?"host":(u===MU&&h===MH)?"manager":null;if(!r){fail("Wrong username or password.");return}start({role:r})})
+  }else{
+    var acc=V("ca").trim().toUpperCase();
+    var c=acc&&S.customers.find(function(x){return x.acc&&String(x.acc).toUpperCase()===acc});
+    if(!c){fail("Account number not found.");return}
+    start({role:"customer",cid:c.id})
+  }
+}
+function loginView(){return '<h1>Utkrisht Microcare Foundation</h1><p class="mute">Please log in.</p><div class="card"><h2>Customer login</h2><div class="grid"><div><label>Account number (letters and digits)</label><input id="ca" type="text" autocomplete="off" autocapitalize="characters"></div></div><button class="p" onclick="login(\'customer\')">Log in</button></div><div class="card"><h2>Staff login (Host / Manager)</h2><div class="grid"><div><label>Username</label><input id="mu" type="text" autocomplete="username" autocapitalize="none"></div><div><label>Password</label><input id="mp" type="password" autocomplete="current-password"></div></div><button class="p" onclick="login(\'staff\')">Log in</button></div>'}
+/* ---------- main render ---------- */
+function render(){
+  var a=document.getElementById("app");
+  if(!me){a.innerHTML=loginView();return}
+  var r=me.role,host=r==="host",cu=r==="customer";
+  var tabs=cu?[["mine","My loans"],["stmt","My statement"],["note","Notifications"],["help","Help"]]:host?[["loans","All loans"],["stmt","Statements"],["add","Add / Edit"],["sms","SMS"],["note","Notifications"]]:[["loans","All loans"],["stmt","Statements"],["note","Notifications"]];
+  if(!tabs.some(function(t){return t[0]===tab}))tab=tabs[0][0];
+  var unread=mine().filter(function(n){return!n.read}).length,bd={note:unread,sms:host?S.sms.filter(function(x){return!x.sent}).length:0};
+  var h='<header><div><h1>'+(host?"Host panel":cu?esc(cname(me.cid)):"Manager panel")+'</h1><span class="mute">Utkrisht Microcare Foundation · Today: '+dfmt(fmt(today()))+'</span></div><button onclick="logout()">Logout</button></header>';
+  h+='<div class="tabs">'+tabs.map(function(t){return '<button class="'+(tab===t[0]?"on":"")+'" onclick="setTab(\''+t[0]+'\')">'+t[1]+(bd[t[0]]?'<span class="badge">'+bd[t[0]]+'</span>':"")+'</button>'}).join("")+'</div>';
+  if(tab==="loans"){
+    var act=S.loans.filter(function(l){return dleft(l)>=0}),tot=0;act.forEach(function(l){tot+=l.amount});
+    h+='<div class="stats"><div class="stat"><b>'+S.customers.length+'</b><span>Customers</span></div><div class="stat"><b>'+act.length+'</b><span>Active loans</span></div><div class="stat"><b>'+inr(tot)+'</b><span>Active loan amount</span></div><div class="stat"><b>'+act.filter(function(l){return dleft(l)<=7}).length+'</b><span>Ending in 7 days</span></div><div class="stat"><b>'+(S.loans.length-act.length)+'</b><span>Ended loans</span></div></div>';
+    if(!S.customers.length)h+='<div class="card"><h2>Welcome</h2><p class="mute">'+(host?"No customers yet. Open the Add / Edit tab to add your first customer.":"No customers have been added yet.")+'</p></div>';
+    h+='<div class="card"><h2>All loans</h2>'+loansTable(S.loans.slice().sort(function(x,y){return dleft(x)-dleft(y)}))+'</div>'
+  }else if(tab==="mine"){
+    h+='<div class="card"><h2>My loans</h2>'+loanCards(S.loans.filter(function(l){return l.cid===me.cid}))+'<div class="row" style="margin-top:12px">'+pdfBtn(me.cid)+'</div></div>'
+  }else if(tab==="stmt"){
+    h+=stmtView(cu?me.cid:selC)
+  }else if(tab==="add"){
+    h+=addView()
+  }else if(tab==="sms"&&host){h+=smsView()}else if(tab==="help"){
+    h+='<div class="card"><h2>Customer care</h2><p>Need help with your loan or statement? Call us.</p><p><a class="call" href="tel:9628835330">📞 9628835330</a></p></div>'
+  }else{
+    var ns=mine();
+    h+='<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">Notifications</h2><div class="row"><button onclick="check();render()">Check now</button><button onclick="readAll()">Mark all as read</button></div></div>'+(ns.length?ns.map(function(n){return '<div class="note'+(n.read?"":" new")+'">'+esc(n.text)+'<small>'+dfmt(n.date)+'</small></div>'}).join(""):'<p class="mute">No notifications yet. You get an alert 7 days before a loan ends and when it ends.</p>')+'</div>'
+  }
+  a.innerHTML=h
+}
+function setTab(t){tab=t;pend=editInst=editD=null;render()}
+function animateStats(){
+  if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  document.querySelectorAll(".stat b").forEach(function(el){
+    var m=el.textContent.match(/^(₹?)([\d,]+)$/);if(!m)return;
+    var end=+m[2].replace(/,/g,""),pre=m[1],t0=null;
+    function f(ts){if(!t0)t0=ts;var k=Math.min((ts-t0)/800,1),v=Math.round(end*(1-Math.pow(1-k,3)));el.textContent=pre+v.toLocaleString("en-IN");if(k<1)requestAnimationFrame(f)}
+    requestAnimationFrame(f)
+  })
+}
+var lastKey=null,_render=render;
+render=function(){
+  var k=me?me.role+":"+tab:"login",same=k===lastKey,y=window.pageYOffset;
+  lastKey=k;document.getElementById("app").classList.toggle("noanim",same);
+  _render();
+  if(same)window.scrollTo(0,y);else animateStats()
+};
+/* ---------- theme toggle ---------- */
+var tb=document.createElement("button");tb.id="themebtn";tb.setAttribute("aria-label","Switch light or dark mode");
+function dark(){var t=document.documentElement.getAttribute("data-theme");return t?t==="dark":!!(window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+function paintTb(){tb.textContent=dark()?"☀️":"🌙";tb.title=dark()?"Switch to light mode":"Switch to dark mode"}
+tb.onclick=function(){var t=dark()?"light":"dark";document.documentElement.setAttribute("data-theme",t);try{localStorage.setItem("umf.theme",t)}catch(e){}paintTb()};
+try{var th=localStorage.getItem("umf.theme");if(th)document.documentElement.setAttribute("data-theme",th)}catch(e){}
+document.body.appendChild(tb);paintTb();
+document.addEventListener("keydown",function(e){if(e.key!=="Enter"||me)return;var i=e.target.id;if(i==="ca")login("customer");else if(i==="mu"||i==="mp")login("staff")});
+/* ---------- start ---------- */
+S=load()||seed();
+["customers","loans","tx","notes","sms"].forEach(function(k){if(!Array.isArray(S[k]))S[k]=[]});if(!S.keys)S.keys={};
+try{var ss=JSON.parse(localStorage.getItem(SKEY)||"null");if(ss&&(ss.role==="host"||ss.role==="manager"||(ss.role==="customer"&&cust(ss.cid))))me=ss}catch(e){}
+if(me){tab=me.role==="customer"?"mine":"loans";check()}
+fixSel();save();render();
+
+</script></body></html>

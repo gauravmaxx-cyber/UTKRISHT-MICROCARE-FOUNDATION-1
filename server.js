@@ -1,5 +1,5 @@
 // Small SMS gateway. No packages to install: needs only Node.js 18 or newer.
-const http = require('http'), crypto = require('crypto');
+const http = require('http'), crypto = require('crypto'), fs = require('fs'), path = require('path');
 const E = process.env, PORT = E.PORT || 3000, SECRET = E.SMS_API_SECRET || '', PROV = (E.SMS_PROVIDER || 'log').toLowerCase();
 if (SECRET.length < 16) { console.error('Set SMS_API_SECRET to a long secret (16+ characters).'); process.exit(1); }
 
@@ -38,6 +38,10 @@ http.createServer(async (req, res) => {
   const out = (c, o) => { res.writeHead(c, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
   if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   if (req.method === 'GET' && req.url === '/health') return out(200, { ok: true, provider: PROV });
+  if (req.method === 'GET' && (req.url === '/' || req.url === '/index.html')) {
+    try { const h = fs.readFileSync(path.join(__dirname, 'index.html')); res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }); return res.end(h); }
+    catch { return out(404, { error: 'index.html not found next to server.js' }); }
+  }
   if (req.method !== 'POST' || req.url !== '/send') return out(404, { error: 'Not found' });
   if (!same(req.headers['x-api-secret'] || '')) return out(401, { error: 'Wrong secret key' });
   if (limited()) return out(429, { error: 'Too many messages, wait a minute' });
