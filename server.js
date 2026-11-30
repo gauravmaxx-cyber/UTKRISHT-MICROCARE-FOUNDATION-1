@@ -11,7 +11,11 @@ async function fast2sms(num, msg) {
     body: JSON.stringify({ route: E.FAST2SMS_ROUTE || 'q', message: msg, language: 'english', flash: 0, numbers: num })
   });
   const j = await r.json().catch(() => ({}));
-  if (!r.ok || j.return === false) throw new Error(String(j.message || 'Provider error ' + r.status));
+  if (!r.ok || j.return === false) {
+    const code = j.status_code || r.status, detail = Array.isArray(j.message) ? j.message.join(' ') : (j.message || j.error || '');
+    const HINT = { 407: 'The message has words this route blocks. Use Edit text and try simpler words.', 411: 'The mobile number is not valid.', 412: 'The Fast2SMS API key is wrong.', 416: 'Fast2SMS wallet balance is too low. Recharge it.', 417: 'Use English letters in the message.', 995: 'Fast2SMS blocks repeated SMS to the same number. Wait a while and try again.', 998: 'Use the DLT or Quick SMS route.', 999: 'Make one recharge of at least Rs.100 in the Fast2SMS wallet first.' };
+    throw new Error('Fast2SMS ' + code + (detail ? ': ' + detail : '') + (HINT[code] ? '. ' + HINT[code] : ''));
+  }
 }
 async function twilio(num, msg) {
   const { TWILIO_SID: sid, TWILIO_TOKEN: tok, TWILIO_FROM: from } = E;

@@ -89,6 +89,7 @@ a.call.sm{font-size:14px;padding:6px 12px}textarea{font:inherit;color:var(--ink)
 <script>
 var KEY="loanapp.v2",SKEY="umf.session";
 var S,me=null,tab="loans",selC=null,pend=null,editInst=null,editD=null,editTx=null,editC=null,tries=0,lockUntil=0;
+var editSms=null;
 var tok=null,loading=false,loadErr=null,dirty=false,saving=false,saveTimer=null;
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 function fmt(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -99,7 +100,7 @@ function endDate(l){var d;if(l.days){d=new Date(l.start+"T00:00:00");d.setDate(d
 function endOf(l){return fmt(endDate(l))}
 function dleft(l){return Math.round((endDate(l)-today())/864e5)}
 function inr(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
-function rs(n){return "Rs."+Math.round(n).toLocaleString("en-IN")}
+function rs(n){return(n<0?"-":"")+"Rs."+Math.abs(Math.round(n)).toLocaleString("en-IN")}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 function emi(l){if(l.inst>0)return l.inst;if(l.days)return l.amount*(1+l.rate/100*l.days/30)/l.days;var r=l.rate/1200,n=l.months;return r?l.amount*r*Math.pow(1+r,n)/(Math.pow(1+r,n)-1):l.amount/n}
 function uid(){return Math.random().toString(36).slice(2,9)}
@@ -227,7 +228,7 @@ function saveTx(){
   if(!(a>0)){toast("Enter a valid amount.");return}
   if(f<0){toast("Fine cannot be negative.");return}
   var o={cid:c,date:V("td")||fmt(today()),type:V("tt"),amt:a,fine:f,note:V("tn").trim()};
-  if(editTx){var t=S.tx.find(function(x){return x.id===editTx});if(t)Object.assign(t,o)}else{var nt=Object.assign({id:uid()},o);S.tx.push(nt);var cc=cust(c),mm=txSms(cc,nt);qSms(cc,mm);note(c,mm.replace("Utkrisht Microcare: ",""),"tx-"+nt.id)}
+  if(editTx){var t=S.tx.find(function(x){return x.id===editTx});if(t)Object.assign(t,o)}else{var nt=Object.assign({id:uid()},o);S.tx.push(nt);var cc=cust(c),mm=txSms(cc,nt);qSms(cc,mm);note(c,mm.replace("Utkrisht: ",""),"tx-"+nt.id)}
   var isNew=!editTx;editTx=null;selC=c;save();render();toast(isNew?"Entry saved. The SMS is ready in the SMS tab.":"Entry updated")
 }
 function saveCust(){
@@ -255,14 +256,18 @@ function addLoanDays(){
 /* ---------- SMS outbox (opens the host's own phone SMS app) ---------- */
 function maskAcc(a){return "****"+String(a||"").slice(-4)}
 function qSms(c,text){var m={id:uid(),cid:c.id,phone:c.phone,text:text,date:fmt(today()),sent:false};S.sms.unshift(m);autoSend(m)}
-function smsCfg(){return me&&me.role==="host"?{auto:true}:null}
+function smsCfg(){var off=false;try{off=localStorage.getItem("umf.smsauto")==="off"}catch(e){}return me&&me.role==="host"&&!off?{auto:true}:null}
+function smsToggle(cfg){return '<div class="card"><h2>Automatic SMS</h2><p class="mute">'+(cfg?"ON: new messages are sent to customers automatically.":"OFF: new messages wait in the outbox. Send them yourself with Send now.")+'</p><div class="row"><button class="p" onclick="toggleSms()">'+(cfg?"Turn OFF":"Turn ON")+'</button></div></div>'}
+function toggleSms(){if(!H())return;var on=!!smsCfg();try{localStorage.setItem("umf.smsauto",on?"off":"on")}catch(e){}render();toast(on?"Automatic SMS is OFF":"Automatic SMS is ON")}
+function editSmsText(id){editSms=id;render()}
+function saveSmsText(id){if(!H())return;var m=S.sms.find(function(x){return x.id===id});if(!m)return;var t=V("es").trim();if(t.length<5){toast("Message is too short.");return}m.text=t.slice(0,300);m.err=null;editSms=null;save();render();autoSend(m,true)}
 function smsPost(c,to,text){return api("/send",{method:"POST",body:{to:to,message:text}})}
-function autoSend(m){
-  var c=smsCfg();if(!c||m.sent||m.busy)return;
+function autoSend(m,force){
+  var c=(me&&me.role==="host")?{auto:true}:null;if(!c||(!force&&!smsCfg())||m.sent||m.busy)return;
   m.busy=true;m.err=null;
   smsPost(c,m.phone,m.text).then(function(j){if(j&&j.provider==="log"){m.err="SMS server is in test mode, no real SMS was sent. Set SMS_PROVIDER=fast2sms on the server."}else{m.sent=true;m.auto=true}},function(e){m.err=e.message}).then(function(){m.busy=false;save();if(me&&me.role==="host"&&tab==="sms")render()})
 }
-function retrySms(id){var m=S.sms.find(function(x){return x.id===id});if(m){autoSend(m);render()}}
+function retrySms(id){var m=S.sms.find(function(x){return x.id===id});if(m){autoSend(m,true);render()}}
 function autoAll(){if(!H())return;S.sms.filter(function(m){return!m.sent}).forEach(autoSend);render()}
 function testSms(){
   if(!H())return;var n=V("st").trim();
@@ -270,7 +275,7 @@ function testSms(){
   toast("Sending test SMS...");
   smsPost(null,n,"Utkrisht Microcare: test message. SMS is working.").then(function(j){toast(j&&j.provider==="log"?"Server is in test mode: no real SMS was sent. Set SMS_PROVIDER=fast2sms.":"Test SMS sent. Check your phone and the Fast2SMS report.")},function(e){toast("Test failed: "+e.message)})
 }
-function txSms(c,t){var d=stmtData(c.id);return "Utkrisht Microcare: "+rs(t.amt)+" "+(t.type==="credit"?"credited to":"debited from")+" A/c "+maskAcc(c.acc)+" on "+dfmt(t.date)+"."+(t.fine?" Late fine "+rs(t.fine)+" charged.":"")+" Bal "+rs(d.bal)+". Help 9628835330"}
+function txSms(c,t){var d=stmtData(c.id);return "Utkrisht: "+rs(t.amt)+" "+(t.type==="credit"?"credited to":"debited from")+" A/c ending "+String(c.acc||"").slice(-4)+" on "+dfmt(t.date)+"."+(t.fine?" Late fine "+rs(t.fine)+" charged.":"")+" Bal "+rs(d.bal)+". Help 9628835330"}
 function sendBc(){
   if(!H())return;
   var m=V("bm").trim(),to=V("bt");
@@ -292,13 +297,13 @@ function copySms(id){
 }
 function smsView(){
   var cfg=smsCfg(),pending=S.sms.filter(function(m){return!m.sent}).length;
-  var h='<div class="card"><h2>Test SMS</h2><p class="mute">Messages go to customers\u2019 mobile numbers automatically. Send one to your own number to check.</p><div class="grid"><div><label>Your mobile number</label><input id="st" type="tel"></div></div><div class="row"><button class="p" onclick="testSms()">Send test SMS</button></div></div>';
+  var h=smsToggle(cfg)+'<div class="card"><h2>Test SMS</h2><p class="mute">Messages go to customers\u2019 mobile numbers automatically. Send one to your own number to check.</p><div class="grid"><div><label>Your mobile number</label><input id="st" type="tel"></div></div><div class="row"><button class="p" onclick="testSms()">Send test SMS</button></div></div>';
   h+='<div class="card"><h2>Send a message to customers</h2><div class="grid"><div><label>To</label><select id="bt"><option value="all">All customers ('+S.customers.length+')</option>'+custOpts("")+'</select></div></div><label style="font-size:13px;color:var(--mute)">Message (company update, holiday, reminder...)</label><textarea id="bm" maxlength="300" placeholder="Write your message here"></textarea><div class="row" style="margin-top:10px"><button class="p" onclick="sendBc()">'+(cfg?"Send message":"Prepare message")+'</button></div><p class="mute" style="margin-bottom:0">The customer also sees this message in the app under Notifications.</p></div>';
   h+='<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:10px"><h2 style="margin:0">SMS outbox ('+pending+' waiting)</h2><div class="row">'+(cfg&&pending?'<button class="p" onclick="autoAll()">Send all waiting</button>':"")+'<button onclick="markAllSms()">Mark all as sent</button><button onclick="clearSent()">Clear sent</button></div></div>'+(cfg?"":'<p class="mute">Without the SMS server, tap <b>Send SMS</b> to open the message in your phone\u2019s message app (sent from your own SIM), then tap <b>Mark sent</b>.</p>');
   h+=S.sms.length?S.sms.slice(0,100).map(function(m){
     var c=cust(m.cid),href="sms:"+encodeURIComponent(m.phone)+"?&body="+encodeURIComponent(m.text);
     var st=m.busy?"Sending...":m.sent?(m.auto?"Sent automatically":"Sent"):m.err?"Failed: "+esc(m.err):"Waiting";
-    return '<div class="note'+(m.sent?"":" new")+'"><b>'+esc(c?c.name:"Deleted customer")+'</b> · '+esc(m.phone)+'<div style="margin:6px 0">'+esc(m.text)+'</div><small>'+dfmt(m.date)+' · '+st+'</small><div class="row" style="margin-top:8px">'+(m.sent||m.busy?"":(cfg?'<button onclick="retrySms(\''+m.id+'\')">'+(m.err?"Retry":"Send now")+'</button>':"")+'<a class="call sm" href="'+href+'" target="_top">Send from my phone</a>')+'<button onclick="copySms(\''+m.id+'\')">Copy</button>'+(m.sent?"":'<button onclick="markSms(\''+m.id+'\')">Mark sent</button>')+delBtn("s"+m.id,"delSms('"+m.id+"')")+'</div></div>'
+    return '<div class="note'+(m.sent?"":" new")+'"><b>'+esc(c?c.name:"Deleted customer")+'</b> · '+esc(m.phone)+(editSms===m.id?'<textarea id="es" maxlength="300" style="margin:6px 0">'+esc(m.text)+'</textarea><div class="row"><button class="p" onclick="saveSmsText(\''+m.id+'\')">Save and send</button><button onclick="editSmsText(null)">Cancel</button></div>':'<div style="margin:6px 0">'+esc(m.text)+'</div>')+'<small>'+dfmt(m.date)+' · '+st+'</small><div class="row" style="margin-top:8px">'+(m.sent||m.busy?"":'<button onclick="retrySms(\''+m.id+'\')">'+(m.err?"Retry":"Send now")+'</button>'+'<a class="call sm" href="'+href+'" target="_top">Send from my phone</a>')+(m.sent?"":'<button onclick="editSmsText(\''+m.id+'\')">Edit text</button>')+'<button onclick="copySms(\''+m.id+'\')">Copy</button>'+(m.sent?"":'<button onclick="markSms(\''+m.id+'\')">Mark sent</button>')+delBtn("s"+m.id,"delSms('"+m.id+"')")+'</div></div>'
   }).join(""):'<p class="mute">No messages yet.</p>';
   return h+'</div>'
 }
